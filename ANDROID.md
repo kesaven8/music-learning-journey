@@ -22,15 +22,16 @@ A `.cadence` file includes a project, versions, mix, goals and any attached reco
 
 ## Build from Windows
 
-Use Node 24, pnpm, JDK 21, Android SDK Platform 37.0, Build Tools 37.0.0 and platform tools. Set `ANDROID_HOME` to the SDK directory if it differs from the standard Windows user location. Install SDK packages and accept the applicable Android SDK licenses through Android Studio or sdkmanager.
+Use Node 24, pnpm, JDK 21, Android SDK Platform 37.0, Build Tools 36.0.0 and platform tools. Set `ANDROID_HOME` to the SDK directory if it differs from the standard Windows user location. Install SDK packages and review the applicable Android SDK licenses through Android Studio or sdkmanager.
 
 Run these commands from the project directory.
 
 ```powershell
 pnpm install --node-linker=hoisted --frozen-lockfile
+pnpm test:android
 pnpm build:android
 ```
 
-The build synchronizes the Vite bundle into Capacitor, runs the Gradle release build, verifies the signature and writes `Cadence.apk` at the project root. Use `pnpm android:sync` to refresh assets for Android Studio. The first release build creates a signing key and password under `%USERPROFILE%\.cadence\signing`. Keep a private, encrypted backup of that folder. Retain the same application ID and key for every update. Increase versionCode and versionName in `android/app/build.gradle` before building a new release.
+The test command requires a running emulator or connected tablet. The build synchronizes the Vite bundle into Capacitor, runs the Gradle release build, verifies the signature and writes `Cadence.apk` at the project root. Use `pnpm android:sync` to refresh assets for Android Studio. The first release build creates a signing key and password under `%USERPROFILE%\.cadence\signing`. Keep a private, encrypted backup of that folder. Retain the same application ID and key for every update. Increase versionCode and versionName in `android/app/build.gradle` and update the version in `package.json` before building a new release.
 
 For the desktop studio, `pnpm start` listens on localhost port 4173. Use `pnpm start:lan` only when you want to serve the browser version on your network. The installed APK uses bundled assets.

@@ -19,6 +19,9 @@ const directory = join(homedir(), ".cadence", "signing");
 const key = join(directory, "release.p12");
 const secret = join(directory, "password");
 mkdirSync(directory, { recursive: true, mode: 0o700 });
+if (existsSync(secret) !== existsSync(key)) {
+  throw Error("Incomplete Cadence signing folder. Restore the matching key and password before building.");
+}
 if (!existsSync(secret) && !existsSync(key))
   writeFileSync(secret, randomBytes(36).toString("hex"), {
     mode: 0o600,
@@ -59,8 +62,8 @@ if (!existsSync(key)) {
 execFileSync(
   windows ? "cmd.exe" : "./gradlew",
   windows
-    ? ["/d", "/c", "gradlew.bat assembleRelease --max-workers=3"]
-    : ["assembleRelease", "--max-workers=3"],
+    ? ["/d", "/c", "gradlew.bat assembleRelease --max-workers=3 --no-daemon"]
+    : ["assembleRelease", "--max-workers=3", "--no-daemon"],
   { ...options, cwd: "android" },
 );
 const apk = "android/app/build/outputs/apk/release/app-release.apk";
@@ -68,7 +71,7 @@ execFileSync(
   "java",
   [
     "-jar",
-    join(sdk, "build-tools", "37.0.0", "lib", "apksigner.jar"),
+    join(sdk, "build-tools", "36.0.0", "lib", "apksigner.jar"),
     "verify",
     "--verbose",
     apk,

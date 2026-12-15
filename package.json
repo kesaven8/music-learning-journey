@@ -1,8 +1,15 @@
 {
   "name": "piano-journey",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs",
+    "test:browser": "node tests/browser/run.mjs",
+    "test:android": "pnpm android:sync && node tests/android.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests *.js",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:browser",
     "start": "vite build && vite preview --host localhost --port 4173 --strictPort",
     "start:lan": "vite build && vite preview --host 0.0.0.0 --port 4173 --strictPort",
     "android:sync": "vite build && cap sync android",
@@ -23,7 +30,12 @@
     "vite": "^7.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.0",
     "playwright": "^1.55.0",
-    "prettier": "^3.5.0"
+    "prettier": "^3.5.0",
+    "typescript": "5.9.3"
   }
 }

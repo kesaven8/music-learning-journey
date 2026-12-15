@@ -2,6 +2,10 @@
 
 Cadence is an offline-capable piano practice and arrangement app for intermediate players. Study a recording, explore its key, play or record a part, then print the result. The desktop browser and Android project use the same editor and audio engine.
 
+![Cadence showing the Greensleeves chord chart, melody timeline and live keyboard](docs/images/study.png)
+
+[Practice guide](USER_GUIDE.md) · [Android setup](ANDROID.md) · [Test guide](TESTING.md) · [V1.0 release report](RELEASE_REPORT.md) · [Changelog](CHANGELOG.md)
+
 ## Run on a computer
 
 Use Node.js 24, pnpm 11 and a current browser. From the project directory run these commands.
@@ -19,6 +23,8 @@ Open [Cadence on localhost](http://localhost:4173) in Chrome or Edge. Allow the 
 | `pnpm start:lan` | Serve on all network interfaces at port 4173 for devices that can reach the computer |
 | `pnpm dev` | Run the development server with live updates on port 5173 |
 | `pnpm build` | Create the browser bundle and offline asset cache in `dist/` |
+| `pnpm verify` | Run type, lint, unit, integration, build and Chrome checks |
+| `pnpm test:android` | Run Android unit and connected device tests |
 | `pnpm android:sync` | Build and copy the web assets into the Capacitor Android project |
 | `pnpm build:android` | Sync assets, assemble the release, verify the signature and copy the APK to the project root |
 
@@ -45,6 +51,8 @@ Use **Piano / Recording** to compare the transcription with the attached audio. 
 
 ### Train and Progress
 
+![Interactive Circle of Fifths with A minor selected, available chords and keyboard highlights](docs/images/train.png)
+
 Select **Connect MIDI** after connecting a keyboard. Approve the browser MIDI request if prompted. The desktop uses Web MIDI. The Android project uses the first MIDI device with an output port. The app reads note-on, note-off and velocity. A take records note events and durations. WAV export synthesizes those events using Cadence's instruments.
 
 **Ear & harmony** offers 16 exercises, including intervals, inversions, scales, harmonic functions, substitutions, transcription, timing and playing a requested chord. Choose **Listen** for audio questions. For **Timing**, tap one key per click. A hit within 100 ms counts as on time. For **Play the chord**, hold the requested notes together in any inversion. Recent results influence difficulty and the suggested skill.
@@ -53,11 +61,15 @@ Select **Connect MIDI** after connecting a keyboard. Approve the browser MIDI re
 
 ### Arrange
 
+![The four-bar melody in the expanded piano roll](docs/images/arrange.png)
+
 Chords, melody, drums and bass share one beat timeline. Choose block, broken or syncopated chord playback. Drum steps cycle through normal, accented and off. Save your own patterns for reuse. The bass editor offers 808 and sub sounds. Glide acts on overlapping 808 notes. Use **Duplicate** to extend the arrangement and **Versions** to preserve alternatives.
 
 On desktop, Space toggles playback. In the editor use Ctrl/Cmd+C and Ctrl/Cmd+V to copy a selected event and paste at the playhead, Delete to remove it, and Ctrl/Cmd+Z or Ctrl/Cmd+Y for undo or redo. On touchscreens use two fingers to zoom on empty grid space and drag empty space to pan.
 
 ### Sheet music and export
+
+![Rendered grand staff with playback cursor and six export options](docs/images/score.png)
 
 Choose an eighth- or sixteenth-note grid for notation. **Edit a note or chord** changes the underlying project. For recorded takes, **Right hand from** sets the MIDI pitch dividing the two staves. Middle C is 60. Check the split and rhythm before printing, particularly for overlapping parts and expressive playing.
 
@@ -72,9 +84,16 @@ Choose an eighth- or sixteenth-note grid for notation. **Edit a note or chord** 
 
 ## Storage and backups
 
+Open **Library → Storage & recovery** to check disk usage, preview an earlier edit or restore a separate copy. Cadence keeps the ten latest automatic revisions for each project. Manual versions are managed in Arrange. During recording, Cadence checkpoints the take after the first note and every three seconds. Reopening after an interruption offers to recover the draft.
+
 Cadence uses IndexedDB on each device. Different browser profiles, addresses and ports have separate libraries. Use **Library → Export current project** for one project or **Back up library** for all active projects, patterns, preferences and training history. Move the resulting file to the other device and choose **Import project or backup**. Restore as copies to keep both versions or replace matching names. Full backups restore preferences and training history. Recover any desired deleted projects before exporting.
 
 ## How the code fits together
+
+Source code lives under [src](src). The app entry point connects the following modules.
+
+- [Storage](src/storage) handles the versioned database, serialized writes, recovery and portable archives.
+- [Components](src/components) render controls, the timeline, the live keyboard and the piano roll. [Arrangement](src/arrangement) handles section edits.
 
 - `main.js` manages the active project, workspace navigation, editor, playback state and IndexedDB transactions. Projects store four arrays of events. Each event has a start and duration in beats and a MIDI pitch or drum index.
 - `music.js` and `song-study.js` describe chord shapes, pitch labels, theory and the bundled traditional pieces. The syncopation study adapts the 1835 New Britain tune associated with Amazing Grace. The Greensleeves study draws on the traditional carol setting.
@@ -84,5 +103,7 @@ Cadence uses IndexedDB on each device. Different browser profiles, addresses and
 - `vite.config.js` generates an offline service worker for the production browser build. Android loads the bundled assets from the APK.
 
 ## Verification status
+
+![Progress showing the 24-key mastery view, practice routine and accuracy by exercise](docs/images/progress.png)
 
 Chrome checks cover the browser interface, file imports, export files, project restoration and simulated MIDI input. Native APK installation, real USB keyboard timing and Android file dialogs still need device verification. The Android build requires Google SDK license acceptance and the SDK packages listed in the Android guide.

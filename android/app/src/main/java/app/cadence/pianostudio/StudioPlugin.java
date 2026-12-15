@@ -56,26 +56,15 @@ public class StudioPlugin extends Plugin {
                     return;
                 }
                 port.connect(new MidiReceiver() {
-                    int status, first = -1;
+                    private final MidiNotes notes = new MidiNotes((status, pitch, velocity) -> {
+                        JSObject event = new JSObject();
+                        event.put("status", status);
+                        event.put("n", pitch);
+                        event.put("v", velocity);
+                        StudioPlugin.this.notifyListeners("midi", event);
+                    });
                     @Override public void onSend(byte[] data, int offset, int count, long timestamp) {
-                        for (int i = offset; i < offset + count; i++) {
-                            int value = data[i] & 255;
-                            if (value >= 248) continue;
-                            if (value >= 128) {
-                                status = value & 240;
-                                first = -1;
-                            } else if (status == 128 || status == 144) {
-                                if (first < 0) first = value;
-                                else {
-                                    JSObject event = new JSObject();
-                                    event.put("status", status);
-                                    event.put("n", first);
-                                    event.put("v", value);
-                                    StudioPlugin.this.notifyListeners("midi", event);
-                                    first = -1;
-                                }
-                            }
-                        }
+                        notes.accept(data, offset, count);
                     }
                 });
                 JSObject result = new JSObject();
