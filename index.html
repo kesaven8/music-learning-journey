@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#303b42" />
+    <link rel="icon" href="/icon.svg" />
+    <title>Cadence • Piano studio</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <dialog></dialog>
+    <input
+      hidden
+      type="file"
+      accept=".mid,.midi,.musicxml,.xml,.mxl,.wav,.mp3,.mp4"
+    />
+    <input hidden type="file" id="archive" accept=".cadence,.cadencebackup" />
+    <input hidden type="file" id="attachment" accept=".mp3,.wav,.mp4" />
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

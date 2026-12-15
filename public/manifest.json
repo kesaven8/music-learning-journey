@@ -1,0 +1,9 @@
+{
+  "name": "Cadence Piano Studio",
+  "short_name": "Cadence",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#303b42",
+  "background_color": "#242c32",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

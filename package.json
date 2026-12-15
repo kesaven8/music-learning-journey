@@ -1,0 +1,29 @@
+{
+  "name": "piano-journey",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite build && vite preview --host localhost --port 4173 --strictPort",
+    "start:lan": "vite build && vite preview --host 0.0.0.0 --port 4173 --strictPort",
+    "android:sync": "vite build && cap sync android",
+    "build:android": "pnpm android:sync && node build-android.js",
+    "dev": "vite --port 5173",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@tonejs/midi": "^2.0.28",
+    "essentia.js": "0.1.3",
+    "fflate": "^0.8.2",
+    "jspdf": "^4.2.1",
+    "lucide": "^0.468.0",
+    "opensheetmusicdisplay": "^3.0.0",
+    "vite": "^7.1.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0",
+    "prettier": "^3.5.0"
+  }
+}

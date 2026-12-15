@@ -1,0 +1,6 @@
+{
+  "appId": "app.cadence.pianostudio",
+  "appName": "Cadence",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
