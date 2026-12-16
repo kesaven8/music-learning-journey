@@ -400,6 +400,63 @@ dialog {
 dialog::backdrop {
   background: #0009;
 }
+.guided {
+  display: grid;
+  gap: 12px;
+  width: min(510px, 79vw);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.guided-source {
+  color: #bac8d0;
+}
+.guided-status {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+.guided-action {
+  justify-content: center;
+}
+.guided-action[hidden] {
+  display: none;
+}
+.guided-counts {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.guided-report {
+  min-width: 0;
+}
+.guided-list {
+  max-height: 38dvh;
+  overflow: auto;
+}
+.guided-list table {
+  width: 100%;
+  text-align: left;
+  border-spacing: 0;
+}
+.guided-list th,
+.guided-list td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 6px;
+}
+.guided-list th {
+  position: sticky;
+  top: 0;
+  background: #242c32;
+}
+.guided-list :is(th, td):last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.guided [data-grade="On time"] { color: var(--green); }
+.guided [data-grade="Early"] { color: #95d7ff; }
+.guided [data-grade="Late"] { color: var(--orange); }
+.guided [data-grade="Missed"] { color: #ffaaa5; }
+.guided [data-grade="Extra"] { color: #d7baff; }
 form,
 form label {
   display: grid;
@@ -763,6 +820,122 @@ dialog {
 }
 .songtools [data-act="video"] svg {
   color: #ffac58;
+}
+.songtools [data-act="perform"] {
+  color: var(--green);
+}
+.performance-pads {
+  width: min(920px, calc(94vw - 48px));
+  min-width: 0;
+}
+.pad-tools,
+.pad-tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pad-tools label {
+  padding: 0 8px;
+}
+.pad-tools input[type="number"] {
+  width: 82px;
+}
+.pad-tools input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+.pad-tools button {
+  background: #222c32;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+.pad-tools [data-command="stop"] {
+  color: #ffc699;
+  border: 1px solid #c98859;
+  margin-left: auto;
+}
+.pad-bank {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.pad-slot {
+  display: flex;
+  flex-direction: column;
+  background: #263138;
+  border-radius: 14px;
+}
+.pad-slot button {
+  justify-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pad-slot [data-pad] {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: clamp(104px, 18dvh, 200px);
+  border-radius: 14px;
+  background: #1e4143;
+  border: 1px solid #559a92;
+  box-shadow: inset 0 -5px #0003;
+  touch-action: none;
+  user-select: none;
+  text-align: left;
+}
+.pad-slot strong {
+  width: 100%;
+  font-size: clamp(18px, 2vw, 24px);
+}
+.pad-slot small {
+  opacity: 0.82;
+  font-size: 13px;
+}
+.pad-slot [data-pad]:disabled {
+  background: transparent;
+  color: #95a6ae;
+  border: 1px dashed #55656e;
+  box-shadow: none;
+  cursor: default;
+}
+.pad-slot [data-edit] {
+  color: #c0d1d9;
+  font-size: 13px;
+}
+.performance-pads .pad-playing {
+  background: var(--green);
+  color: #172f26;
+  border-color: var(--green);
+}
+.performance-pads .pad-playing small {
+  color: inherit;
+}
+.pad-message {
+  min-height: 1.5em;
+  margin-top: 12px;
+  color: #c6dce2;
+  overflow-wrap: anywhere;
+}
+.pad-editor {
+  display: grid;
+  gap: 14px;
+}
+.pad-editor :is(label, input, select) {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .pad-bank {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pad-tools [data-command="stop"] {
+    margin-left: 0;
+  }
 }
 .row.wave {
   height: 56px;

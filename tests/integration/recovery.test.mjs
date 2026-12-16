@@ -8,6 +8,26 @@ import { duplicateSection } from "../../src/arrangement/sections.ts";
 import { musicXML, midiFile } from "../../src/notation/score.js";
 import midi from "@tonejs/midi";
 
+test("project archives restore melody pads and reject duplicate MIDI bindings", async () => {
+  const song = library(0);
+  const pad = {
+    name: "Singer pickup",
+    notes: [{ n: 72, t: 0, d: 1.5 }],
+    binding: { channel: 9, note: 36 },
+  };
+  song.pads = [pad, ...Array(7).fill(null)];
+  song.cueBpm = 120;
+  song.monitorKeys = false;
+  const exportProject = () => pack([song], [], {}, 0, false);
+  const { projects: [restored] } = unpack(await exportProject());
+  assert.deepEqual(restored.pads, song.pads);
+  assert.equal(restored.cueBpm, 120);
+  assert.equal(restored.monitorKeys, false);
+  song.pads[1] = { ...pad, name: "Second cue" };
+  const invalid = await exportProject();
+  assert.throws(() => unpack(invalid), /Invalid or unsupported Cadence archive/);
+});
+
 test("v1 upgrade, serialized edits, ten snapshots, draft recovery and write conflict", async () => {
   const song = library(0);
   song.goals = { intro: { target: 96 } };

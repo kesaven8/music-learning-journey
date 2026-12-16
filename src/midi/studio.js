@@ -55,38 +55,71 @@ export function preferences(input = {}) {
   };
 }
 
-let midiAccess, subscription;
-export async function connectMidi(note) {
-  const active = new Set();
-  const receive = ([status, n, v]) => {
-    if ((status & 240) === 144 && v) active.add(n);
-    else if ((status & 240) === 128 || (status & 240) === 144) active.delete(n);
-    if ((status & 240) === 144) note(n, v);
-    if ((status & 240) === 128) note(n, 0);
-  };
+let midiAccess, subscription, connecting;
+let deviceName = "";
+const active = new Set();
+export const midiName = () => deviceName;
+
+export async function connectMidi(note, changed) {
+  if (deviceName) return deviceName;
+  connecting ??= openMidi(note, changed).finally(() => {
+    connecting = null;
+  });
+  return connecting;
+}
+
+async function openMidi(note, changed) {
+  function receive([status, n, v], timestamp) {
+    const command = status & 240;
+    if (command !== 144 && command !== 128) return;
+    const velocity = command === 144 ? v : 0;
+    const channel = status & 15;
+    const key = channel * 128 + n;
+    if (velocity) active.add(key);
+    else active.delete(key);
+    note(n, velocity, timestamp, channel);
+  }
+  function disconnect() {
+    deviceName = "";
+    for (const key of active) note(key % 128, 0, undefined, Math.floor(key / 128));
+    active.clear();
+  }
   if (native) {
-    if (!subscription)
-      subscription = await Studio.addListener("midi", ({ status, n, v }) =>
-        receive([status, n, v]),
-      );
-    return (await Studio.connectMidi()).name;
+    if (!subscription) {
+      subscription = await Studio.addListener("midi", ({ status, n, v, removed }) => {
+        if (removed) {
+          disconnect();
+          changed(true);
+        } else receive([status, n, v]);
+      });
+    }
+    deviceName = (await Studio.connectMidi()).name || "MIDI keyboard";
+    return deviceName;
   }
   if (!navigator.requestMIDIAccess)
     throw Error("MIDI needs a compatible browser on localhost or HTTPS.");
   midiAccess ??= await navigator.requestMIDIAccess();
   const bind = () => {
-    const inputs = [...midiAccess.inputs.values()];
-    inputs.forEach((input) => (input.onmidimessage = (e) => receive(e.data)));
+    const inputs = [...midiAccess.inputs.values()].filter(
+      (input) => input.state !== "disconnected",
+    );
+    inputs.forEach((input) => {
+      input.onmidimessage = (event) => receive(event.data, event.timeStamp);
+    });
+    deviceName = inputs.map((input) => input.name || "MIDI keyboard").join(", ");
     return inputs;
   };
   midiAccess.onstatechange = (event) => {
-    if (event.port?.state === "disconnected") {
-      for (const n of active) note(n, 0);
-      active.clear();
+    if (event.port?.type === "output") return;
+    const disconnected = event.port?.state === "disconnected";
+    if (disconnected) {
+      event.port.onmidimessage = null;
+      disconnect();
     }
     bind();
+    changed(disconnected);
   };
   const devices = bind();
   if (!devices.length) throw Error("Connect a MIDI keyboard and retry.");
-  return devices.map((x) => x.name).join(", ");
+  return deviceName;
 }

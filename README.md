@@ -49,6 +49,18 @@ Open a bundled study or choose **Import**. MIDI and MusicXML imports read timed 
 
 Use **Piano / Recording** to compare the transcription with the attached audio. Select a chord or melody event to correct it. The theory panel explains the current passage. **Sections** adds named markers. Drag the orange loop handles, set a comfortable tempo, and use **Practice** to save goals and notes for that range. **Ear training** hides a chord or phrase ending until you reveal it.
 
+### Live melody pads
+
+Use the eight pads in **Perform** to cue short melody phrases while you play chords live. In **Study**, select a passage with the loop handles or **Bars**, then choose **Save to pad**. Pick a slot, name the cue, and preview it before saving.
+
+![Saving a named melody passage to a pad](docs/images/melody-pad-setup.png)
+
+Set the cue tempo in **Perform**. To assign a hardware pad, open **Edit · MIDI Learn**, choose **MIDI Learn**, and strike a pad that sends a MIDI note. Use a separate MIDI channel if the pad and a piano key send the same note.
+
+![Perform view with MIDI assignments, a 120 BPM cue tempo, and the active melody pad highlighted](docs/images/melody-pads.png)
+
+Tap a hardware or on-screen pad to start its phrase immediately. Tap it again to restart, or select another pad to switch phrases. **Stop phrase** ends the cue while held chords keep sounding. Turn off **Monitor keys** if you use your keyboard’s own sound.
+
 ### Train and Progress
 
 ![Interactive Circle of Fifths with A minor selected, available chords and keyboard highlights](docs/images/train.png)

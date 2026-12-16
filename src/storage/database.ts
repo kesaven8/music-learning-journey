@@ -8,7 +8,15 @@ export interface MusicalEvent {
   accent?: boolean;
   uncertain?: boolean;
 }
+export interface MelodyPad {
+  name: string;
+  notes: MusicalEvent[];
+  binding?: { channel: number; note: number };
+}
 export interface Project {
+  pads?: (MelodyPad | null)[];
+  cueBpm?: number;
+  monitorKeys?: boolean;
   id?: string;
   name: string;
   key: number;

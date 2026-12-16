@@ -1,6 +1,6 @@
 import { pc, names, label, types, tones, title } from "../theory/music.js";
 import { playKey, preview } from "../audio/audio.js";
-import { connectMidi } from "../midi/studio.js";
+import { connectMidi, midiName } from "../midi/studio.js";
 
 export const fifths = Array.from({ length: 12 }, (_, i) => (i * 7) % 12);
 const scales = {
@@ -725,7 +725,7 @@ export function practice(api) {
           '">Circle of Fifths</button><button data-tr="drill" class="' +
           (mode === "drill" ? "on" : "") +
           '">Ear & harmony</button><button data-tr="midi">' +
-          escape(device) +
+          escape(midiName() || device) +
           '</button><button data-tr="record" class="' +
           (recording ? "rec" : "") +
           '">' +
@@ -872,6 +872,16 @@ export function practice(api) {
     }
     api.render();
   }
+  function connect() {
+    return connectMidi((n, velocity, timestamp, channel) => {
+      if (api.routeMidi(n, velocity, timestamp, channel)) return;
+      if (!velocity || document.querySelector(".labkeys")) note(n, velocity);
+    }, (disconnected) => {
+      if (disconnected) device = "Retry MIDI";
+      api.midiChanged(disconnected);
+      if (document.querySelector(".labkeys")) api.render();
+    });
+  }
   async function run(action, i) {
     if (action === "key") {
       key = i % 12;
@@ -891,9 +901,7 @@ export function practice(api) {
       octave = Math.max(1, Math.min(7, octave + (action === "up" ? 1 : -1)));
     if (action === "midi") {
       try {
-        device = await connectMidi((n, v) => {
-          if (!v || document.querySelector(".labkeys")) note(n, v);
-        });
+        await connect();
       } catch (e) {
         device = "Retry MIDI";
         feedback = e.message;
@@ -980,6 +988,7 @@ export function practice(api) {
   lesson = JSON.parse(sessionStorage.getItem("activeLesson") || "null");
   setInterval(timer, 1000);
   return {
+    connect,
     html,
     field,
     run,

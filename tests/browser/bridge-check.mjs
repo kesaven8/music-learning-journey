@@ -20,6 +20,7 @@ try {
             { name: "addListener" },
             { name: "openVideo", rtype: "promise" },
             { name: "playback", rtype: "promise" },
+            { name: "connectMidi", rtype: "promise" },
           ],
         },
       ],
@@ -29,6 +30,8 @@ try {
       },
       nativePromise: async (name, method, options) => {
         if (method === "openVideo") window.opened = options.id;
+        if (method === "connectMidi") return { name: "USB piano" };
+        if (method === "playback") window.nativePlayback = options.active;
       },
     };
   });
@@ -43,7 +46,24 @@ try {
   await page.locator("[data-act=video]").click();
   await page.waitForFunction(() => !!window.opened);
   assert.equal(await page.evaluate(() => window.opened), "a1234567890");
-  console.log("Simulated share and outbound Android intent payload passed");
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.locator('[data-act="open:0"]').click();
+  await page.locator("[data-act=practice]").click();
+  await page.locator("[data-act=guided]").click();
+  const attempt = page.locator(".guided-action");
+  await attempt.click();
+  await page.getByRole("button", { name: "Start attempt" }).waitFor();
+  await attempt.click();
+  await page.waitForFunction(() => window.nativePlayback === true);
+  await page.evaluate(() => {
+    window.midi({ status: 144, n: 72, v: 90 });
+    window.midi({ removed: true });
+  });
+  await page.getByRole("button", { name: "Connect MIDI" }).waitFor();
+  await page.waitForFunction(() => window.nativePlayback === false);
+  assert.match(await page.locator(".guided-status").innerText(), /Keyboard disconnected/);
+  assert.equal(await page.locator(".guided-report tr").count(), 0);
+  console.log("Simulated Android sharing, intents and guided MIDI disconnect passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

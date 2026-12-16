@@ -2,6 +2,8 @@ import { database } from "./storage/database.ts";
 import { duplicateSection, transpose } from "./arrangement/sections.ts";
 import { workspaces, refreshStudy } from "./components/workspaces.js";
 import { practice } from "./training/practice.js";
+import { guidedPractice } from "./training/guided.js";
+import { melodyPads, copyPhrase } from "./components/pads.js";
 import {
   scoreHTML,
   mountScore,
@@ -75,7 +77,27 @@ let trash = initial.trash,
   controller,
   revision = 0;
 let workspace = "";
+let guided, performancePads;
+function closeSession() {
+  performancePads?.close();
+  performancePads = null;
+  guided?.stop();
+  guided = null;
+}
 const trainer = practice({
+  routeMidi(n, velocity, timestamp, channel) {
+    if (performancePads) {
+      performancePads.note(n, velocity, channel);
+      return true;
+    }
+    if (!guided) return false;
+    guided.note(n, velocity, timestamp);
+    return true;
+  },
+  midiChanged(disconnected) {
+    performancePads?.midiChanged(disconnected);
+    guided?.midiChanged(disconnected);
+  },
   song: () => p,
   songs: () => songs,
   beat: () => beat,
@@ -418,6 +440,7 @@ function seek(b) {
   if (playing) start(false);
 }
 function open(i) {
+  closeSession();
   workspace = "";
   trainer.release();
   pause();
@@ -555,6 +578,7 @@ function frame() {
 }
 
 function modal(heading, body, apply) {
+  closeSession();
   dialog.innerHTML = `<form><div class="spread"><h2>${heading}</h2>${button("close", "X", "", "Close")}</div>${body}${apply ? '<button class="on">Save changes</button>' : ""}</form>`;
   dialog.showModal();
   dialog.querySelector("form").onsubmit = (e) => {
@@ -697,6 +721,7 @@ function action(id) {
     j = +v;
   switch (a) {
     case "close":
+      closeSession();
       dialog.close();
       return;
 
@@ -991,12 +1016,36 @@ function action(id) {
         },
       );
       return;
+    case "savePad":
+    case "perform": {
+      pause();
+      trainer.release();
+      render();
+      const selection = a === "savePad" ? copyPhrase(p.parts[1], left, right) : null;
+      modal("Perform", '<section class="performance-pads"></section>');
+      performancePads = melodyPads(
+        dialog.querySelector(".performance-pads"), p, selection, trainer.connect, save,
+      );
+      return;
+    }
+    case "guided": {
+      pause();
+      trainer.release();
+      render();
+      modal("Guided practice", '<section class="guided"></section>');
+      guided = guidedPractice(
+        dialog.querySelector(".guided"),
+        p, left, right, prefs.delay, metro, trainer.connect,
+      );
+      return;
+    }
     case "practice": {
       let key = left + "-" + right,
         g = p.goals[key] || {};
       modal(
         "Practice · bars " + (left / p.meter + 1) + "–" + right / p.meter,
-        field("target", "Target BPM", g.target || p.bpm) +
+        button("guided", "Piano", "Guided practice") +
+          field("target", "Target BPM", g.target || p.bpm) +
           field("comfort", "Comfortable BPM", g.comfort || p.bpm) +
           field("note", "Practice note", g.note || "", "text") +
           button("bounds", "Repeat", "Change range"),
@@ -1476,11 +1525,13 @@ if (native)
     .querySelectorAll("input[type=file]")
     .forEach((x) => (x.accept = "*/*"));
 dialog.addEventListener("close", () => {
+  if (!dialog.open) closeSession();
   controller?.abort();
   pending = null;
 });
 window.cadenceBack = () => {
   if (dialog.open) {
+    closeSession();
     controller?.abort();
     dialog.close();
     return true;
@@ -1505,6 +1556,8 @@ window.cadenceBack = () => {
   return false;
 };
 function interrupt() {
+  performancePads?.interrupt();
+  guided?.interrupt();
   trainer.finish();
   if (playing || original) {
     pause();
@@ -1518,7 +1571,10 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 window.addEventListener("cadencepause", interrupt);
-dialog.addEventListener("cancel", () => controller?.abort());
+dialog.addEventListener("cancel", () => {
+  closeSession();
+  controller?.abort();
+});
 app.addEventListener(
   "click",
   (e) => {
@@ -1661,6 +1717,8 @@ function songTools() {
     : "";
   return (
     '<div class="songtools">' +
+    (arr ? "" : button("perform", "LayoutGrid", "Perform") +
+      button("savePad", "Plus", "Save to pad")) +
     video +
     button("section", "Flag", "Sections") +
     (p.sections || [])

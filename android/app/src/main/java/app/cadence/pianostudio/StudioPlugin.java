@@ -27,6 +27,16 @@ public class StudioPlugin extends Plugin {
     private AudioFocusRequest focus;
     private MidiDevice keyboard;
     private MidiOutputPort port;
+    private MidiManager midiManager;
+    private final MidiManager.DeviceCallback midiDevices = new MidiManager.DeviceCallback() {
+        @Override public void onDeviceRemoved(MidiDeviceInfo device) {
+            if (keyboard == null || keyboard.getInfo().getId() != device.getId()) return;
+            disconnectMidi();
+            JSObject event = new JSObject();
+            event.put("removed", true);
+            notifyListeners("midi", event);
+        }
+    };
 
     private void disconnectMidi() {
         try {
@@ -44,6 +54,10 @@ public class StudioPlugin extends Plugin {
             call.reject("MIDI unavailable on this device");
             return;
         }
+        if (midiManager == null) {
+            midiManager = manager;
+            manager.registerDeviceCallback(midiDevices, new Handler(Looper.getMainLooper()));
+        }
         disconnectMidi();
         for (MidiDeviceInfo device : manager.getDevices()) {
             if (device.getOutputPortCount() == 0) continue;
@@ -56,13 +70,14 @@ public class StudioPlugin extends Plugin {
                     return;
                 }
                 port.connect(new MidiReceiver() {
-                    private final MidiNotes notes = new MidiNotes((status, pitch, velocity) -> {
+                    private final MidiNotes notes = new MidiNotes(this::sendNote);
+                    private void sendNote(int status, int pitch, int velocity) {
                         JSObject event = new JSObject();
                         event.put("status", status);
                         event.put("n", pitch);
                         event.put("v", velocity);
                         StudioPlugin.this.notifyListeners("midi", event);
-                    });
+                    }
                     @Override public void onSend(byte[] data, int offset, int count, long timestamp) {
                         notes.accept(data, offset, count);
                     }
@@ -155,6 +170,7 @@ public class StudioPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        if (midiManager != null) midiManager.unregisterDeviceCallback(midiDevices);
         disconnectMidi();
         try { close(); } catch (IOException ignored) {}
         if (focus != null) getContext().getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);

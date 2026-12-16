@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 for (const file of [
   "tablet",
   "train-check",
+  "guided-check",
+  "pads-check",
   "study-check",
   "roundtrip",
   "bridge-check",

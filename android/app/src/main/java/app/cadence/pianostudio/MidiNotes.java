@@ -19,9 +19,9 @@ final class MidiNotes {
             int value = bytes[i] & 255;
             if (value >= 248) continue;
             if (value >= 128) {
-                status = value & 240;
+                status = value;
                 pitch = -1;
-            } else if (status == 128 || status == 144) {
+            } else if ((status & 240) == 128 || (status & 240) == 144) {
                 if (pitch < 0) {
                     pitch = value;
                 } else {

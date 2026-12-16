@@ -97,6 +97,38 @@ function sound(
   amp.gain.setTargetAtTime(0, t + d, 0.018);
   s.start(t);
   s.stop(t + d + 0.1);
+  return s;
+}
+
+// A cue owns its voices so replacing it never interrupts held keyboard notes.
+export function playPhrase(notes, bpm, finished) {
+  init();
+  const voices = new Set();
+  const origin = ctx.currentTime;
+  const seconds = 60 / bpm;
+  let next = 0;
+  let timer;
+  function schedule() {
+    const now = ctx.currentTime;
+    while (next < notes.length && origin + notes[next].t * seconds <= now + 0.15) {
+      const note = notes[next++];
+      const at = origin + note.t * seconds;
+      const duration = at + note.d * seconds - Math.max(now, at);
+      if (duration <= 0 || note.velocity === 0) continue;
+      const voice = sound(note.n, Math.max(now, at), duration,
+        note.velocity ?? 0.83, 1, null, ctx.destination);
+      voices.add(voice);
+      voice.onended = () => voices.delete(voice);
+    }
+    if (next < notes.length || voices.size) timer = setTimeout(schedule, 25);
+    else finished();
+  }
+  schedule();
+  return () => {
+    clearTimeout(timer);
+    for (const voice of voices) voice.stop();
+    voices.clear();
+  };
 }
 export function preview(ns, k) {
   init();

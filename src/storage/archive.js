@@ -27,6 +27,32 @@ function validateNotes(part, k) {
   }
 }
 function validate(song) {
+  if (song.cueBpm != null)
+    check(Number.isFinite(song.cueBpm) && song.cueBpm >= 20 && song.cueBpm <= 300);
+  if (song.monitorKeys != null) check(typeof song.monitorKeys === "boolean");
+  if (song.pads != null) {
+    check(Array.isArray(song.pads) && song.pads.length === 8);
+    const bindings = new Set();
+    for (const pad of song.pads) {
+      if (pad === null) continue;
+      check(pad && typeof pad.name === "string" && pad.name.trim() && pad.name.length <= 64);
+      validateNotes(pad.notes, 1);
+      check(pad.notes[0]?.t === 0);
+      pad.notes.forEach((note, i) => {
+        check(!i || note.t >= pad.notes[i - 1].t);
+        check(note.velocity == null || (Number.isFinite(note.velocity) &&
+          note.velocity >= 0 && note.velocity <= 1));
+      });
+      if (pad.binding != null) {
+        const { channel, note } = pad.binding;
+        check(Number.isInteger(channel) && channel >= 0 && channel < 16);
+        check(Number.isInteger(note) && note >= 0 && note < 128);
+        const key = channel * 128 + note;
+        check(!bindings.has(key));
+        bindings.add(key);
+      }
+    }
+  }
   if (song.split != null)
     check(
       Number.isInteger(song.split) && song.split >= 21 && song.split <= 108,
